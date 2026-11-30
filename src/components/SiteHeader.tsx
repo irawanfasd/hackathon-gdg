@@ -7,6 +7,8 @@ const NAV = [
   { href: '/review-demo', label: 'Portofolio saya', active: (p: string) => p.startsWith('/review-demo') },
 ];
 
+import AuthNav from './AuthNav';
+
 export default function SiteHeader() {
   const pathname = usePathname() ?? '/';
   return (
@@ -41,10 +43,9 @@ export default function SiteHeader() {
           })}
         </nav>
 
-        <span className="col-start-2 row-start-1 justify-self-end text-sm font-semibold text-brand md:col-start-3 md:text-ink">
-          <span className="md:hidden">Akun</span>
-          <span className="hidden md:inline">Nadia Putri</span>
-        </span>
+        <div className="col-start-2 row-start-1 justify-self-end md:col-start-3">
+          <AuthNav />
+        </div>
       </div>
     </header>
   );

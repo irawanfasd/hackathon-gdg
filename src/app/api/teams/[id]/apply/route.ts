@@ -38,7 +38,7 @@ export async function POST(
   const { data, error } = await supabaseAdmin
     .from('team_applications')
     .insert({
-      team_request_id: params.id,
+      request_id: params.id,
       applicant_id: profile.id,
       selected_role,
       message,

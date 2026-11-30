@@ -66,7 +66,7 @@ export async function PATCH(
   const { count, error: countErr } = await supabaseAdmin
     .from('team_members')
     .select('*', { count: 'exact', head: true })
-    .eq('request_id', appData.team_request_id);
+    .eq('request_id', appData.request_id);
   if (countErr) return fail(countErr.message, 500);
 
   if ((count ?? 0) >= maxSize) {
@@ -77,7 +77,7 @@ export async function PATCH(
   const { error: memberErr } = await supabaseAdmin
     .from('team_members')
     .insert({
-      request_id: appData.team_request_id,
+      request_id: appData.request_id,
       competition_id: appData.team_request.competition_id,
       user_id: appData.applicant_id,
       role_assigned: appData.selected_role,
@@ -104,13 +104,13 @@ export async function PATCH(
     await supabaseAdmin
       .from('team_requests')
       .update({ status: 'READY' })
-      .eq('id', appData.team_request_id);
+      .eq('id', appData.request_id);
 
     // Tim sudah penuh: sisa lamaran PENDING otomatis ditolak.
     await supabaseAdmin
       .from('team_applications')
       .update({ status: 'REJECTED' })
-      .eq('team_request_id', appData.team_request_id)
+      .eq('request_id', appData.request_id)
       .eq('status', 'PENDING');
   }
 
