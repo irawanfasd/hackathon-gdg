@@ -4,6 +4,8 @@ import Link from 'next/link';
 import PosterArt from '@/components/PosterArt';
 import SiteFooter from '@/components/SiteFooter';
 import TeamCard from '@/components/TeamCard';
+import CreateTeamForm from '@/components/CreateTeamForm';
+import LeaderApplications from '@/components/LeaderApplications';
 import { countdown, formatDeadline, levelLabel, teamSize } from '@/lib/format';
 import { ApiError, apiFetch } from '@/lib/api';
 import type { Competition, Team } from '@/lib/types';
@@ -25,6 +27,7 @@ export default function CompetitionDetail({ params }: { params: { id: string } }
   const [list, setList] = useState<Team[]>([]);
   const [state, setState] = useState<'loading' | 'ok' | 'notfound' | 'error'>('loading');
   const [errMsg, setErrMsg] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +53,7 @@ export default function CompetitionDetail({ params }: { params: { id: string } }
     return () => {
       cancelled = true;
     };
-  }, [params.id]);
+  }, [params.id, reloadKey]);
 
   if (state === 'loading') return <Notice title="Memuat…" text="Sebentar, data lomba sedang diambil." />;
   if (state === 'notfound' || !item) return <Notice title="Lomba tidak ditemukan" text="Lomba ini tidak ada atau belum disetujui." />;
@@ -133,6 +136,7 @@ export default function CompetitionDetail({ params }: { params: { id: string } }
             )}
           </div>
           <p className="mt-2 text-muted">Temukan rekan dengan peran yang saling melengkapi.</p>
+          <CreateTeamForm competitionId={params.id} closed={closed} onCreated={() => setReloadKey((k) => k + 1)} />
 
           <div className="mt-6">
             {list.length === 0 ? (
@@ -141,7 +145,10 @@ export default function CompetitionDetail({ params }: { params: { id: string } }
                 <p className="mt-1 text-muted">Jadilah yang pertama membuka tim dan ajak rekan dengan peran yang kamu butuhkan.</p>
               </div>
             ) : (
-              list.map((t) => <TeamCard key={t.id} team={t} closed={closed} />)
+              list.map((t) => <div key={t.id}>
+                  <TeamCard team={t} closed={closed} />
+                  <LeaderApplications teamId={t.id} onChanged={() => setReloadKey((k) => k + 1)} />
+                </div>)
             )}
           </div>
 
